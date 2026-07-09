@@ -1,0 +1,4 @@
+interface:
+  display_name: "Annotate Tolerances"
+  short_description: "Apply tolerances only to selected CAD features"
+  default_prompt: "Use $annotate-tolerances to apply tolerances only to the CAD feature types I request while preserving all other base dimensions."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Annotate Horizontal Lines"
+  short_description: "Create horizontal line distance annotations"
+  default_prompt: "Use $annotate-horizontal-lines to generate horizontal LINE distance annotation JSON."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Annotate Line Pair"
+  short_description: "Annotate distance between two LINE IDs"
+  default_prompt: "Use $annotate-line-pair to create a distance annotation between two specific CAD LINE entities."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Annotate Arcs"
+  short_description: "Create radius and diameter annotations"
+  default_prompt: "Use $annotate-arcs to generate radius or diameter annotation JSON from parsed CAD entities."

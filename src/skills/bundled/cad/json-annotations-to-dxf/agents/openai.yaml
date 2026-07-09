@@ -1,0 +1,4 @@
+interface:
+  display_name: "JSON Annotations to DXF"
+  short_description: "Render selected annotations and tolerances to DXF"
+  default_prompt: "Use $json-annotations-to-dxf to render the selected CAD annotation and tolerance JSON onto a DXF drawing."

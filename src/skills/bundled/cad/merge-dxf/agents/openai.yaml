@@ -1,0 +1,4 @@
+interface:
+  display_name: "Merge DXF"
+  short_description: "Merge and position two DXF drawings"
+  default_prompt: "Use $merge-dxf to merge two DXF files with overlay, automatic, or custom placement."

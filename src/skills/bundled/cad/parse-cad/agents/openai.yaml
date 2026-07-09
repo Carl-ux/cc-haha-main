@@ -1,0 +1,4 @@
+interface:
+  display_name: "Parse CAD"
+  short_description: "Parse DXF geometry and topology to JSON"
+  default_prompt: "Use $parse-cad to parse a DXF drawing into geometry and topology JSON."

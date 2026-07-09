@@ -1,0 +1,4 @@
+interface:
+  display_name: "Annotate Vertical Lines"
+  short_description: "Create vertical line distance annotations"
+  default_prompt: "Use $annotate-vertical-lines to generate vertical LINE distance annotation JSON."

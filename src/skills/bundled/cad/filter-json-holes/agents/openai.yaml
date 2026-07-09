@@ -1,0 +1,4 @@
+interface:
+  display_name: "Filter JSON Holes"
+  short_description: "Detect CAD holes and emit hole annotations"
+  default_prompt: "Use $filter-json-holes to create hole-center annotations from parsed CAD JSON."
