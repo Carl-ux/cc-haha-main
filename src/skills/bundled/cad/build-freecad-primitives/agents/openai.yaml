@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build FreeCAD Primitives"
+  short_description: "Create and modify FreeCAD primitive CAD geometry from approved L1-L3 plans"
+  default_prompt: "Use $build-freecad-primitives to execute approved Layer 1-3 primitive, feature, and assembly plans through the Phyclaw socket scripts; read the primitive command reference, command manifest, mechanical archetype, assembly constraint, and primitive recipe references before running scripts, and validate the JSON command plan before executing FreeCAD commands."

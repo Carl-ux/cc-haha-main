@@ -1,0 +1,94 @@
+{
+  "schema_version": "quick_vision_to_cad_text_v1",
+  "created_at_utc": "2026-07-02T02:40:39.601938+00:00",
+  "image_path": "<input-image>",
+  "vlm": {
+    "source": "mock",
+    "base_url": "https://api.openai.com/v1",
+    "model": "",
+    "raw_text": "{\"detected_category\": \"分层模具机\", \"matched_task_type\": \"mold_machine\", \"visual_spec\": {\"visible_features\": [\"top_plate\", \"hole_grid\", \"front_nozzles\"]}, \"missing_info\": [\"无尺寸标注，使用模板默认尺寸\"], \"canonical_text\": \"生成一台分层模具机，整体长260mm，宽160mm，顶板厚度12mm，主体高度70mm，底座高度18mm，顶板孔阵列3x8，喷嘴数量8，导柱数量2。\", \"confidence\": 0.9}",
+    "raw_response": {
+      "choices": [
+        {
+          "message": {
+            "content": "{\"detected_category\": \"分层模具机\", \"matched_task_type\": \"mold_machine\", \"visual_spec\": {\"visible_features\": [\"top_plate\", \"hole_grid\", \"front_nozzles\"]}, \"missing_info\": [\"无尺寸标注，使用模板默认尺寸\"], \"canonical_text\": \"生成一台分层模具机，整体长260mm，宽160mm，顶板厚度12mm，主体高度70mm，底座高度18mm，顶板孔阵列3x8，喷嘴数量8，导柱数量2。\", \"confidence\": 0.9}"
+          }
+        }
+      ]
+    }
+  },
+  "result": {
+    "detected_category": "分层模具机",
+    "matched_task_type": "mold_machine",
+    "visual_spec": {
+      "visible_features": [
+        "top_plate",
+        "hole_grid",
+        "front_nozzles"
+      ]
+    },
+    "missing_info": [
+      "无尺寸标注，使用模板默认尺寸"
+    ],
+    "canonical_text": "生成一台分层模具机，整体长260mm，宽160mm，顶板厚度12mm，主体高度70mm，底座高度18mm，顶板孔阵列3x8，喷嘴数量8，导柱数量2。",
+    "confidence": 0.9
+  },
+  "validation": {
+    "ok": true,
+    "status": "validated",
+    "task_type": "mold_machine",
+    "param_spec": {
+      "L": 260.0,
+      "W": 160.0,
+      "top_H": 12.0,
+      "core_H": 70.0,
+      "base_H": 18.0,
+      "top_rows": 3,
+      "top_cols": 8,
+      "top_hole_R": 1.4,
+      "nozzle_count": 8,
+      "guide_post_count": 2,
+      "side_fastener_cols": 10,
+      "side_fastener_rows": 2,
+      "base_pad_count": 3,
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "name_prefix": "MoldMachine"
+    },
+    "derived_spec": {
+      "top_z": 88.0,
+      "top_surface_z": 100.0,
+      "top_grid_pitch_x": 19.5,
+      "top_grid_pitch_y": 13.6,
+      "top_cut_H": 14.0,
+      "guide_margin_x": 26.0,
+      "guide_margin_y": 19.2,
+      "guide_post_R": 6.4,
+      "guide_post_H": 19.8,
+      "guide_base_R": 9.28,
+      "guide_base_H": 4.0,
+      "nozzle_pitch": 22.1,
+      "nozzle_R": 2.88,
+      "nozzle_L": 28.8,
+      "collar_R": 4.176,
+      "collar_L": 4.0,
+      "front_module_y": -87.2,
+      "nozzle_mount_y": -92.8,
+      "nozzle_center_z": 53.0,
+      "side_pitch_x": 18.72,
+      "side_pitch_z": 16.8,
+      "side_screw_R": 1.44,
+      "side_washer_R": 2.88,
+      "side_head_H": 3.2,
+      "side_face_y": -56.0,
+      "side_center_z": 53.0,
+      "base_pad_gap": 4.68
+    },
+    "operation_count": 128
+  },
+  "downstream": {
+    "requested": false,
+    "executed": false
+  }
+}

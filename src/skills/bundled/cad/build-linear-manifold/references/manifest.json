@@ -1,0 +1,50 @@
+{
+  "skill_family": "linear_manifold",
+  "description": "FreeCAD skills for the standalone linear manifold/nozzle-row module on the left side of the mold-machine reference.",
+  "socket": {
+    "host": "127.0.0.1",
+    "port": 10430
+  },
+  "skills": [
+    {
+      "name": "skill_build_raised_linear_manifold_assembly",
+      "path": "linear_manifold_skills/skill_build_raised_linear_manifold_assembly.py",
+      "description": "Build a raised standalone linear manifold module matching the reference: side stand plates, raised beam, one horizontal pin row, one integrated comb-like support rail with battlement pads under the pins, face screws, colored ports, locator dots, and rear/top rail.",
+      "parameters": {
+        "L": "main beam length",
+        "beam_D": "beam depth along Y",
+        "beam_H": "beam height",
+        "stand_H": "height that raises the beam above ground",
+        "station_count": "number of repeated pin/nozzle stations",
+        "pin_R": "pin/nozzle radius",
+        "pin_L": "pin/nozzle length",
+        "support_drop": "height budget for the integrated comb-like support rail below the pins",
+        "station_pitch": "station pitch; 0 means derive from L",
+        "fastener_rows": "number of front face fastener rows",
+        "x": "assembly center x",
+        "y": "assembly center y",
+        "z": "ground/bottom z",
+        "name_prefix": "object name prefix"
+      }
+    },
+    {
+      "name": "skill_build_linear_manifold_assembly",
+      "path": "linear_manifold_skills/skill_build_linear_manifold_assembly.py",
+      "description": "Build a coordinated standalone linear manifold module with body, end blocks, leaning nozzle row, front fasteners, blue ports, and locator dots.",
+      "parameters": {
+        "L": "overall manifold length",
+        "W": "overall manifold width/depth",
+        "H": "overall manifold height",
+        "nozzle_count": "top/back nozzle count",
+        "nozzle_R": "nozzle post radius",
+        "nozzle_L": "nozzle post length",
+        "fastener_cols": "front fastener columns",
+        "fastener_rows": "front fastener rows",
+        "x": "assembly center x",
+        "y": "assembly center y",
+        "z": "bottom z",
+        "name_prefix": "object name prefix"
+      }
+    }
+  ]
+}

@@ -1,0 +1,520 @@
+{
+  "schema_version": 1,
+  "skill": "build-freecad-primitives",
+  "plan_shape": {
+    "existing_objects": "Optional array of FreeCAD object names that may be referenced before this plan creates them.",
+    "commands": "Array of commands, each with script and args."
+  },
+  "commands": {
+    "scripts/skill_assemble_part.py": {
+      "layer": "L3",
+      "purpose": "Move or place an existing object.",
+      "coordinate_semantics": "x/y/z placement target, rz in degrees around Z.",
+      "depends_on_args": ["name"],
+      "creates_arg": null,
+      "args": [
+        { "name": "name", "type": "string", "required": true },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "rz", "type": "float", "default": 0.0 },
+        { "name": "mode", "type": "string", "default": "placement", "choices": ["placement", "translate_shape_to"] }
+      ]
+    },
+    "scripts/skill_boolean_cut.py": {
+      "layer": "L2",
+      "purpose": "Create base minus tool boolean result.",
+      "coordinate_semantics": "Uses existing base and tool object positions.",
+      "depends_on_args": ["base", "tool"],
+      "creates_arg": "name",
+      "args": [
+        { "name": "base", "type": "string", "required": true },
+        { "name": "tool", "type": "string", "required": true },
+        { "name": "name", "type": "string", "default": "Final_Machined_Part" }
+      ]
+    },
+    "scripts/skill_build_b_compartment_cavity.py": {
+      "layer": "L2",
+      "purpose": "Build B-series compartment cavity cutter.",
+      "coordinate_semantics": "x/y center, z cutter bottom.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "L", "type": "float", "default": 245.0 },
+        { "name": "W", "type": "float", "default": 180.0 },
+        { "name": "H", "type": "float", "default": 45.0 },
+        { "name": "rim", "type": "float", "default": 10.0 },
+        { "name": "divider", "type": "float", "default": 1.8 },
+        { "name": "divider_height", "type": "float", "default": 40.0 },
+        { "name": "step_depth", "type": "float", "default": 0.5 },
+        { "name": "draft", "type": "float", "default": 7.0 },
+        { "name": "main_ratio", "type": "float", "default": 0.58 },
+        { "name": "R_out", "type": "float", "default": 18.0 },
+        { "name": "R_in", "type": "float", "default": 8.0 },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "visible", "type": "string", "default": "false", "choices": ["true", "false"] },
+        { "name": "name", "type": "string", "default": "B4GCompartmentCavityTool" }
+      ]
+    },
+    "scripts/skill_build_b_compartment_core.py": {
+      "layer": "L1",
+      "purpose": "Build B-series 1+3 compartment top core.",
+      "coordinate_semantics": "x/y center, z bottom.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "L", "type": "float", "default": 245.0 },
+        { "name": "W", "type": "float", "default": 180.0 },
+        { "name": "H", "type": "float", "default": 42.0 },
+        { "name": "rim", "type": "float", "default": 10.0 },
+        { "name": "divider", "type": "float", "default": 1.8 },
+        { "name": "draft", "type": "float", "default": 7.0 },
+        { "name": "main_ratio", "type": "float", "default": 0.58 },
+        { "name": "R_in", "type": "float", "default": 7.0 },
+        { "name": "clearance", "type": "float", "default": 1.2 },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "name", "type": "string", "default": "B4G_Top_Core" }
+      ]
+    },
+    "scripts/skill_build_b_exhaust_grooves.py": {
+      "layer": "L2",
+      "purpose": "Build B-series exhaust groove cutter.",
+      "coordinate_semantics": "x/y center, z cutter bottom.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "L", "type": "float", "default": 245.0 },
+        { "name": "W", "type": "float", "default": 180.0 },
+        { "name": "groove_len", "type": "float", "default": 34.0 },
+        { "name": "width", "type": "float", "default": 4.0 },
+        { "name": "depth", "type": "float", "default": 1.0 },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "required": true },
+        { "name": "name", "type": "string", "default": "B4G_Exhaust_Grooves" }
+      ]
+    },
+    "scripts/skill_build_box.py": {
+      "layer": "L1",
+      "purpose": "Create an axis-aligned rectangular box.",
+      "coordinate_semantics": "x/y are center coordinates; z is bottom face.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "L", "type": "float", "required": true },
+        { "name": "W", "type": "float", "required": true },
+        { "name": "H", "type": "float", "required": true },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "name", "type": "string", "default": "SolidBox" }
+      ]
+    },
+    "scripts/skill_build_bspline_surface_grid.py": {
+      "layer": "L1",
+      "purpose": "Build a B-spline surface from an explicit point grid.",
+      "coordinate_semantics": "points are explicit world coordinates.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "points", "type": "json", "required": true },
+        { "name": "thickness", "type": "float", "default": 0.0 },
+        { "name": "name", "type": "string", "default": "BSpline_Surface_Grid" }
+      ]
+    },
+    "scripts/skill_build_cylinder.py": {
+      "layer": "L1",
+      "purpose": "Create a vertical cylinder.",
+      "coordinate_semantics": "x/y are bottom circle center; z is bottom face.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "r", "type": "float", "required": true },
+        { "name": "h", "type": "float", "required": true },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "R", "type": "float", "default": null, "hidden": true },
+        { "name": "H", "type": "float", "default": null, "hidden": true },
+        { "name": "name", "type": "string", "default": "BasePart" }
+      ]
+    },
+    "scripts/skill_build_divided_plate.py": {
+      "layer": "L1",
+      "purpose": "Create a divided grid plate.",
+      "coordinate_semantics": "Script-specific centered grid plate.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "L", "type": "float", "default": 250 },
+        { "name": "W", "type": "float", "default": 200 },
+        { "name": "H", "type": "float", "default": 20 },
+        { "name": "rows", "type": "int", "default": 2 },
+        { "name": "cols", "type": "int", "default": 2 },
+        { "name": "wall", "type": "float", "default": 8 },
+        { "name": "R_out", "type": "float", "default": 30 },
+        { "name": "R_in", "type": "float", "default": 12 },
+        { "name": "name", "type": "string", "default": "Grid_Plate" }
+      ]
+    },
+    "scripts/skill_build_drilled_plate.py": {
+      "layer": "L1",
+      "purpose": "Create a rectangular plate with symmetric drilled holes.",
+      "coordinate_semantics": "Script-specific centered plate.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "L", "type": "float", "required": true },
+        { "name": "W", "type": "float", "required": true },
+        { "name": "H", "type": "float", "required": true },
+        { "name": "R", "type": "float", "required": true },
+        { "name": "margin", "type": "float", "required": true },
+        { "name": "name", "type": "string", "default": "DrilledPlate" }
+      ]
+    },
+    "scripts/skill_build_hex_nut.py": {
+      "layer": "L1",
+      "purpose": "Create a hex nut visual detail.",
+      "coordinate_semantics": "x/y are bottom center; z is bottom face.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "R_out", "type": "float", "required": true },
+        { "name": "R_in", "type": "float", "required": true },
+        { "name": "H", "type": "float", "required": true },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "name", "type": "string", "default": "Hex_Nut" }
+      ]
+    },
+    "scripts/skill_build_hole_pattern_plate.py": {
+      "layer": "L1",
+      "purpose": "Create a mold plate with a rectangular through-hole pattern.",
+      "coordinate_semantics": "x/y are center coordinates; z is bottom face.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "L", "type": "float", "required": true },
+        { "name": "W", "type": "float", "required": true },
+        { "name": "H", "type": "float", "required": true },
+        { "name": "rows", "type": "int", "required": true },
+        { "name": "cols", "type": "int", "required": true },
+        { "name": "hole-R", "type": "float", "required": true },
+        { "name": "pitch-x", "type": "float", "required": true },
+        { "name": "pitch-y", "type": "float", "required": true },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "corner-R", "type": "float", "default": 0.0 },
+        { "name": "include-corner-holes", "type": "bool", "default": false },
+        { "name": "corner-hole-R", "type": "float", "default": 5.0 },
+        { "name": "corner-margin", "type": "float", "default": 18.0 },
+        { "name": "color", "type": "string", "default": "yellow" },
+        { "name": "name", "type": "string", "default": "Hole_Pattern_Plate" }
+      ]
+    },
+    "scripts/skill_build_mold_plate.py": {
+      "layer": "L1",
+      "purpose": "Create a centered mold plate or block.",
+      "coordinate_semantics": "x/y are center coordinates; z is bottom face.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "L", "type": "float", "required": true },
+        { "name": "W", "type": "float", "required": true },
+        { "name": "H", "type": "float", "required": true },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "color", "type": "string", "default": "steel" },
+        { "name": "name", "type": "string", "default": "Mold_Plate" }
+      ]
+    },
+    "scripts/skill_build_oriented_box.py": {
+      "layer": "L1",
+      "purpose": "Create a box rotated around Z.",
+      "coordinate_semantics": "x/y are center coordinates; z is bottom face; rz is degrees around Z.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "L", "type": "float", "required": true },
+        { "name": "W", "type": "float", "required": true },
+        { "name": "H", "type": "float", "required": true },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "rz", "type": "float", "default": 0.0 },
+        { "name": "color", "type": "string", "default": "steel" },
+        { "name": "name", "type": "string", "required": true }
+      ]
+    },
+    "scripts/skill_build_oriented_cylinder.py": {
+      "layer": "L1",
+      "purpose": "Create a cylinder along a chosen axis.",
+      "coordinate_semantics": "x/y/z are start center; axis chooses direction.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "r", "type": "float", "required": true },
+        { "name": "h", "type": "float", "required": true },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "axis", "type": "string", "default": "z", "choices": ["x", "y", "z", "-x", "-y", "-z"] },
+        { "name": "color", "type": "string", "default": "steel" },
+        { "name": "name", "type": "string", "required": true }
+      ]
+    },
+    "scripts/skill_build_radial_grooves.py": {
+      "layer": "L2",
+      "purpose": "Create radial groove cutter geometry.",
+      "coordinate_semantics": "x/y cutter center, z cutter bottom.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "span", "type": "float", "default": 300.0 },
+        { "name": "width", "type": "float", "default": 2.0 },
+        { "name": "depth", "type": "float", "default": 1.0 },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "required": true },
+        { "name": "name", "type": "string", "default": "RadialGrooves" }
+      ]
+    },
+    "scripts/skill_build_ring_cutter.py": {
+      "layer": "L2",
+      "purpose": "Create annular cutter geometry.",
+      "coordinate_semantics": "x/y center, z bottom, h cut depth.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "r_outer", "type": "float", "required": true },
+        { "name": "r_inner", "type": "float", "required": true },
+        { "name": "h", "type": "float", "required": true },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "name", "type": "string", "default": "RingCutter" }
+      ]
+    },
+    "scripts/skill_build_semantic_loft_surface.py": {
+      "layer": "L1",
+      "purpose": "Create a semantically controlled loft surface or closed loft solid.",
+      "coordinate_semantics": "x/y/z define loft center placement.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "mode", "type": "string", "default": "duct", "choices": ["duct", "funnel", "waisted", "wing", "organic"] },
+        { "name": "path", "type": "string", "default": "straight", "choices": ["straight", "arc", "s_curve", "ramp"] },
+        { "name": "L", "type": "float", "required": true },
+        { "name": "W", "type": "float", "required": true },
+        { "name": "H", "type": "float", "required": true },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "sections", "type": "int", "default": 7 },
+        { "name": "points-per-section", "type": "int", "default": 32 },
+        { "name": "camber", "type": "float", "default": 0.0 },
+        { "name": "lateral", "type": "float", "default": 0.0 },
+        { "name": "twist-deg", "type": "float", "default": 0.0 },
+        { "name": "solid", "type": "bool", "default": false },
+        { "name": "ruled", "type": "bool", "default": false },
+        { "name": "color", "type": "string", "default": "blue", "choices": ["blue", "teal", "amber", "graphite", "clay"] },
+        { "name": "name", "type": "string", "default": "Semantic_Loft_Surface" }
+      ]
+    },
+    "scripts/skill_build_semantic_ribbon_surface.py": {
+      "layer": "L1",
+      "purpose": "Create a semantically controlled ribbon surface.",
+      "coordinate_semantics": "x/y center, z base.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "mode", "type": "string", "default": "wave", "choices": ["flat", "arch", "wave", "s_curve", "twisted_wave"] },
+        { "name": "L", "type": "float", "required": true },
+        { "name": "W", "type": "float", "required": true },
+        { "name": "height", "type": "float", "default": 0.0 },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "samples", "type": "int", "default": 25 },
+        { "name": "waves", "type": "int", "default": 1 },
+        { "name": "lateral", "type": "float", "default": 0.0 },
+        { "name": "twist-deg", "type": "float", "default": 0.0 },
+        { "name": "thickness", "type": "float", "default": 0.0 },
+        { "name": "color", "type": "string", "default": "amber", "choices": ["blue", "teal", "amber", "graphite", "clay"] },
+        { "name": "name", "type": "string", "default": "Semantic_Ribbon_Surface" }
+      ]
+    },
+    "scripts/skill_build_semantic_surface.py": {
+      "layer": "L1",
+      "purpose": "Create a semantically controlled freeform B-spline surface.",
+      "coordinate_semantics": "x/y center, z base.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "mode", "type": "string", "default": "dome", "choices": ["dome", "saddle", "wave", "fairing", "bowl", "ramp_wave"] },
+        { "name": "L", "type": "float", "required": true },
+        { "name": "W", "type": "float", "required": true },
+        { "name": "height", "type": "float", "required": true },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "samples-u", "type": "int", "default": 13 },
+        { "name": "samples-v", "type": "int", "default": 9 },
+        { "name": "waves-u", "type": "int", "default": 1 },
+        { "name": "waves-v", "type": "int", "default": 1 },
+        { "name": "sharpness", "type": "float", "default": 1.0 },
+        { "name": "tilt-x", "type": "float", "default": 0.0 },
+        { "name": "tilt-y", "type": "float", "default": 0.0 },
+        { "name": "thickness", "type": "float", "default": 0.0 },
+        { "name": "color", "type": "string", "default": "teal", "choices": ["blue", "teal", "amber", "graphite", "clay"] },
+        { "name": "name", "type": "string", "default": "Semantic_Freeform_Surface" }
+      ]
+    },
+    "scripts/skill_build_sphere.py": {
+      "layer": "L1",
+      "purpose": "Create a sphere.",
+      "coordinate_semantics": "Script creates a sphere with radius r using its default origin placement.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "r", "type": "float", "required": true },
+        { "name": "name", "type": "string", "default": "Sphere" }
+      ]
+    },
+    "scripts/skill_build_spline_cutter.py": {
+      "layer": "L2",
+      "purpose": "Create spline cutter geometry.",
+      "coordinate_semantics": "Centered cutter with height h.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "N", "type": "int", "required": true },
+        { "name": "D", "type": "float", "required": true },
+        { "name": "d", "type": "float", "required": true },
+        { "name": "h", "type": "float", "required": true },
+        { "name": "name", "type": "string", "default": "SplineCutter" }
+      ]
+    },
+    "scripts/skill_build_spring.py": {
+      "layer": "L1",
+      "purpose": "Create a visual helical spring.",
+      "coordinate_semantics": "Script-specific default spring placement.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "R", "type": "float", "required": true },
+        { "name": "r", "type": "float", "required": true },
+        { "name": "pitch", "type": "float", "required": true },
+        { "name": "turns", "type": "float", "required": true },
+        { "name": "name", "type": "string", "default": "Spring" }
+      ]
+    },
+    "scripts/skill_build_true_gear.py": {
+      "layer": "L1",
+      "purpose": "Create a visual spur gear approximation.",
+      "coordinate_semantics": "Script-specific gear placement.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "m", "type": "float", "required": true },
+        { "name": "z", "type": "int", "required": true },
+        { "name": "thickness", "type": "float", "required": true },
+        { "name": "name", "type": "string", "required": true }
+      ]
+    },
+    "scripts/skill_build_truncated_cone.py": {
+      "layer": "L1",
+      "purpose": "Create a vertical truncated cone or cone.",
+      "coordinate_semantics": "x/y are bottom circle center; z is bottom face.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "r1", "type": "float", "required": true },
+        { "name": "r2", "type": "float", "required": true },
+        { "name": "h", "type": "float", "required": true },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "name", "type": "string", "default": "TruncatedCone" }
+      ]
+    },
+    "scripts/skill_build_washer.py": {
+      "layer": "L1",
+      "purpose": "Create a washer, ring, flange, or collar.",
+      "coordinate_semantics": "x/y are center; z is bottom face.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "r_outer", "type": "float", "required": true },
+        { "name": "r_inner", "type": "float", "required": true },
+        { "name": "h", "type": "float", "required": true },
+        { "name": "x", "type": "float", "default": 0.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "name", "type": "string", "default": "Washer" }
+      ]
+    },
+    "scripts/skill_extrude_bspline.py": {
+      "layer": "L1",
+      "purpose": "Create an extruded B-spline surface/body from control points.",
+      "coordinate_semantics": "points define the surface; z is assembly height.",
+      "depends_on_args": [],
+      "creates_arg": "name",
+      "args": [
+        { "name": "points", "type": "json", "required": true },
+        { "name": "length", "type": "float", "required": true },
+        { "name": "thickness", "type": "float", "default": 2.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "name", "type": "string", "default": "BSpline_Part" }
+      ]
+    },
+    "scripts/skill_finalize_gear_pair.py": {
+      "layer": "L3",
+      "purpose": "Finalize relative placement for an existing gear pair.",
+      "coordinate_semantics": "x/y/z and rz define the large gear final placement.",
+      "depends_on_args": ["large", "pinion"],
+      "creates_arg": null,
+      "args": [
+        { "name": "large", "type": "string", "default": "Large_Gear_Final" },
+        { "name": "pinion", "type": "string", "default": "Pinion_Final" },
+        { "name": "x", "type": "float", "default": 60.0 },
+        { "name": "y", "type": "float", "default": 0.0 },
+        { "name": "z", "type": "float", "default": 0.0 },
+        { "name": "rz", "type": "float", "default": 4.5 }
+      ]
+    },
+    "scripts/skill_make_chamfer.py": {
+      "layer": "L2",
+      "purpose": "Create a chamfered copy of an existing part.",
+      "coordinate_semantics": "Uses existing part topology.",
+      "depends_on_args": ["part"],
+      "creates_arg": "name",
+      "args": [
+        { "name": "part", "type": "string", "required": true },
+        { "name": "radius", "type": "float", "required": true },
+        { "name": "strategy", "type": "string", "default": "top", "choices": ["all", "top", "bottom", "top_and_bottom", "vertical"] },
+        { "name": "name", "type": "string", "required": true }
+      ]
+    },
+    "scripts/skill_make_fillet.py": {
+      "layer": "L2",
+      "purpose": "Create a filleted copy of an existing part.",
+      "coordinate_semantics": "Uses existing part topology.",
+      "depends_on_args": ["part"],
+      "creates_arg": "name",
+      "args": [
+        { "name": "part", "type": "string", "required": true },
+        { "name": "radius", "type": "float", "required": true },
+        { "name": "strategy", "type": "string", "default": "top", "choices": ["all", "top", "bottom", "top_and_bottom", "vertical"] },
+        { "name": "name", "type": "string", "required": true }
+      ]
+    }
+  }
+}

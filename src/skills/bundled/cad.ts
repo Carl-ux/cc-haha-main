@@ -16,6 +16,10 @@ export function registerCadSkills(): void {
     registerBundledSkill({
       name: skill.name,
       description,
+      whenToUse:
+        typeof frontmatter.when_to_use === 'string'
+          ? frontmatter.when_to_use
+          : undefined,
       userInvocable: true,
       files: skill.files,
       async getPromptForCommand(args) {

@@ -1,0 +1,132 @@
+{
+  "schema_version": "quick_vision_to_cad_text_v1",
+  "created_at_utc": "2026-07-02T02:40:19.852499+00:00",
+  "image_path": "<input-image>",
+  "vlm": {
+    "source": "mock",
+    "base_url": "https://api.openai.com/v1",
+    "model": "",
+    "raw_text": "{\"detected_category\": \"J26003下方模芯\", \"matched_task_type\": \"j26003\", \"visual_spec\": {\"visible_features\": [\"stepped_core\", \"spline_ribs\"], \"spline_rib_count\": 8}, \"missing_info\": [\"无尺寸标注，使用模板默认尺寸\"], \"canonical_text\": \"生成 J26003 下方模芯，build_scope=core_only，花键肋数量8。\", \"confidence\": 0.82}",
+    "raw_response": {
+      "choices": [
+        {
+          "message": {
+            "content": "{\"detected_category\": \"J26003下方模芯\", \"matched_task_type\": \"j26003\", \"visual_spec\": {\"visible_features\": [\"stepped_core\", \"spline_ribs\"], \"spline_rib_count\": 8}, \"missing_info\": [\"无尺寸标注，使用模板默认尺寸\"], \"canonical_text\": \"生成 J26003 下方模芯，build_scope=core_only，花键肋数量8。\", \"confidence\": 0.82}"
+          }
+        }
+      ]
+    }
+  },
+  "result": {
+    "detected_category": "J26003下方模芯",
+    "matched_task_type": "j26003",
+    "visual_spec": {
+      "visible_features": [
+        "stepped_core",
+        "spline_ribs"
+      ],
+      "spline_rib_count": 8
+    },
+    "missing_info": [
+      "无尺寸标注，使用模板默认尺寸"
+    ],
+    "canonical_text": "生成 J26003 下方模芯，build_scope=core_only，花键肋数量8。",
+    "confidence": 0.82
+  },
+  "validation": {
+    "ok": true,
+    "status": "validated",
+    "task_type": "j26003",
+    "param_spec": {
+      "doc_name": "J26003_Core_Only_Rebuild",
+      "name_prefix": "J26003Core",
+      "build_scope": "core_only",
+      "clear_document": "true",
+      "screenshot_path": "<output-dir>/j26003_core_only_view.png",
+      "fcstd_path": "<output-dir>/J26003_Core_Only_Rebuild.FCStd",
+      "block_length": 220.0,
+      "block_depth": 96.0,
+      "block_height": 118.0,
+      "block_bottom_z": 118.0,
+      "front_small_hole_count": 7,
+      "front_small_hole_rows": 2,
+      "front_small_hole_radius": 3.1,
+      "front_small_hole_pitch": 19.0,
+      "front_small_hole_row_pitch": 35.0,
+      "front_small_hole_center_x": 0.0,
+      "front_small_hole_center_offset_z": 60.5,
+      "front_small_hole_skip_window": "true",
+      "front_large_hole_count": 7,
+      "front_large_hole_radius": 5.0,
+      "front_large_counterbore_radius": 8.0,
+      "front_large_hole_center_offset_z": 59.0,
+      "side_hole_count_per_side": 2,
+      "side_hole_radius": 4.2,
+      "side_hole_center_y": -10.0,
+      "top_plate_rows": 2,
+      "top_plate_cols": 2,
+      "top_plate_height": 9.0,
+      "top_plate_margin_x": 18.0,
+      "top_plate_margin_y": 12.0,
+      "top_plate_gap_x": 8.0,
+      "top_plate_gap_y": 7.0,
+      "top_plate_screw_rows": 2,
+      "top_plate_screw_cols": 2,
+      "top_plate_screw_ring_outer_radius": 5.4,
+      "bottom_center_notch_enabled": "true",
+      "top_center_notch_enabled": "true",
+      "top_end_notch_count": 2,
+      "bottom_panel_rows": 2,
+      "bottom_panel_cols": 2,
+      "bottom_panel_length": 84.0,
+      "bottom_panel_depth": 33.0,
+      "bottom_panel_gap_x": 24.0,
+      "bottom_panel_gap_y": 15.0,
+      "bottom_long_rail_count": 2,
+      "core_scale": 1.0,
+      "core_radius_scale": 1.0,
+      "core_axis_z": 18.0,
+      "core_axis_y": 0.0,
+      "core_origin_x": 0.0,
+      "core_gap": 22.0,
+      "core_instance_count": 1,
+      "core_instance_pitch_y": 38.0,
+      "left_core_main_radius": 9.0,
+      "left_core_collar_radius": 12.5,
+      "left_core_tip_radius": 6.8,
+      "right_core_main_radius": 15.0,
+      "right_core_shaft_radius": 11.0,
+      "right_core_neck_radius": 8.0,
+      "right_core_band_radius": 17.5,
+      "right_core_band_count": 2,
+      "core_pin_radius": 3.0,
+      "spline_base_radius": 7.0,
+      "spline_rib_radius": 1.0,
+      "spline_rib_offset_radius": 7.2,
+      "spline_rib_count": 8,
+      "front_window_enabled": "true",
+      "right_slot_enabled": "true",
+      "top_plate_groove_enabled": "true",
+      "core_enabled": "true",
+      "left_core_enabled": "true",
+      "right_core_enabled": "true",
+      "guide_lines_enabled": "false"
+    },
+    "derived_spec": {
+      "estimated_front_small_holes": 14,
+      "estimated_front_large_holes": 7,
+      "estimated_side_holes": 4,
+      "top_attached_plates": 4,
+      "top_screws_total": 16,
+      "bottom_panels": 4,
+      "lowlevel_operation_count": 26,
+      "build_scope": "core_only",
+      "core_operation_count": 25
+    },
+    "operation_count": 26
+  },
+  "downstream": {
+    "requested": false,
+    "executed": false
+  }
+}

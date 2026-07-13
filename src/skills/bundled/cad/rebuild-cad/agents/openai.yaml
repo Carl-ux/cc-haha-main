@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rebuild CAD"
+  short_description: "Plan layered CAD reconstruction and route to FreeCAD generation skills after confirmation"
+  default_prompt: "Use $rebuild-cad to turn a text or image-based CAD request into one complete Layer 1-4 reconstruction plan with a generic mechanical archetype, assembly tree, coordinate table, contact/attachment graph, and no floating parts; ask one execution-confirmation question, then invoke the right FreeCAD generation skill after confirmation."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Image to CAD Text"
+  short_description: "Convert part images into structured Phyclaw CAD request text"
+  default_prompt: "Use $image-to-cad-text to inspect a CAD part image, extract visible geometry into JSON, and produce next-step Chinese CAD generation text."

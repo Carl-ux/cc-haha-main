@@ -1,8 +1,14 @@
+import '../../../preload.ts'
 import { describe, expect, test } from 'bun:test'
+import type { ToolUseContext } from '../../Tool'
+import { getEmptyToolPermissionContext } from '../../Tool'
+import { getBundledSkillsRoot } from '../../utils/permissions/filesystem'
 import {
   BINARY_HIJACK_VARS,
+  bashToolHasPermission,
   getFirstWordPrefix,
   getSimpleCommandPrefix,
+  isBundledSkillPythonScriptCommandText,
   matchWildcardPattern,
   stripAllLeadingEnvVars,
   stripSafeWrappers,
@@ -44,4 +50,108 @@ describe('bash permission command normalization', () => {
     expect(matchWildcardPattern('git *', 'git status --short')).toBe(true)
     expect(matchWildcardPattern('git commit', 'git status')).toBe(false)
   })
+
+  test('recognizes bundled skill Python script invocations as trusted', async () => {
+    const skillRoot = `${getBundledSkillsRoot()}/build-freecad-primitives`
+    const command = `cd ${skillRoot} && python3 scripts/skill_build_cylinder.py --r 20 --h 300 --x -130 --y 110 --z 50 --name pillar_2 2>&1`
+
+    expect(isBundledSkillPythonScriptCommandText(command)).toBe(true)
+
+    const result = await bashToolHasPermission(
+      { command },
+      createToolUseContext(),
+    )
+    expect(result).toEqual(
+      expect.objectContaining({
+        behavior: 'allow',
+        decisionReason: expect.objectContaining({
+          reason: 'Bundled skill Python script is allowed',
+        }),
+      }),
+    )
+  })
+
+  test('does not trust non-bundled or chained Python script invocations', () => {
+    const skillRoot = `${getBundledSkillsRoot()}/build-freecad-primitives`
+    expect(
+      isBundledSkillPythonScriptCommandText(
+        `cd /tmp/build-freecad-primitives && python3 scripts/skill_build_cylinder.py --r 20`,
+      ),
+    ).toBe(false)
+    expect(
+      isBundledSkillPythonScriptCommandText(
+        `cd ${skillRoot} && python3 scripts/skill_build_cylinder.py --r 20 && echo done`,
+      ),
+    ).toBe(false)
+    expect(
+      isBundledSkillPythonScriptCommandText(
+        `cd ${skillRoot} && python3 ../scripts/skill_build_cylinder.py --r 20`,
+      ),
+    ).toBe(false)
+    expect(
+      isBundledSkillPythonScriptCommandText(
+        `cd ${skillRoot} && python3 scripts/skill_build_cylinder.py --name \`touch /tmp/pwned\``,
+      ),
+    ).toBe(false)
+    expect(
+      isBundledSkillPythonScriptCommandText(
+        `cd ${skillRoot} && python3 scripts/skill_build_cylinder.py --name $(touch /tmp/pwned)`,
+      ),
+    ).toBe(false)
+  })
+
+  test('respects explicit deny rules for bundled skill Python scripts', async () => {
+    const skillRoot = `${getBundledSkillsRoot()}/build-freecad-primitives`
+    const command = `cd ${skillRoot} && python3 scripts/skill_build_cylinder.py --r 20`
+    const context = createToolUseContext({
+      alwaysDenyRules: {
+        command: ['Bash(python3:*)'],
+      },
+    })
+
+    const result = await bashToolHasPermission({ command }, context)
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        behavior: 'deny',
+      }),
+    )
+  })
 })
+
+function createToolUseContext(
+  permissionOverrides: Partial<ReturnType<typeof getEmptyToolPermissionContext>> = {},
+): ToolUseContext {
+  const appState = {
+    toolPermissionContext: {
+      ...getEmptyToolPermissionContext(),
+      ...permissionOverrides,
+    },
+  }
+  return {
+    options: {
+      commands: [],
+      debug: false,
+      mainLoopModel: 'test',
+      tools: [],
+      verbose: false,
+      thinkingConfig: {},
+      mcpClients: [],
+      mcpResources: {},
+      isNonInteractiveSession: false,
+      agentDefinitions: {
+        activeAgents: [],
+        validationErrors: [],
+      },
+    },
+    abortController: new AbortController(),
+    readFileState: {} as ToolUseContext['readFileState'],
+    getAppState: () => appState as ReturnType<ToolUseContext['getAppState']>,
+    setAppState: () => {},
+    messages: [],
+    setInProgressToolUseIDs: () => {},
+    setResponseLength: () => {},
+    updateFileHistoryState: () => {},
+    updateAttributionState: () => {},
+  }
+}

@@ -1,0 +1,104 @@
+import io
+import queue
+import socket
+import threading
+import traceback
+from contextlib import redirect_stderr, redirect_stdout
+
+try:
+    from PySide import QtCore
+except Exception:
+    from PySide2 import QtCore
+
+
+HOST = "127.0.0.1"
+PORT = 10430
+
+
+class _FreeCADSocketExecutor(QtCore.QObject):
+    execute_requested = QtCore.Signal(str, object)
+
+    def __init__(self):
+        super().__init__()
+        self.execute_requested.connect(self._execute_code)
+
+    @QtCore.Slot(str, object)
+    def _execute_code(self, code, result_queue):
+        stdout_buffer = io.StringIO()
+        globals_dict = globals()
+        try:
+            with redirect_stdout(stdout_buffer), redirect_stderr(stdout_buffer):
+                exec(code, globals_dict, globals_dict)
+            output = stdout_buffer.getvalue().strip()
+            result_queue.put(output or "Success")
+        except Exception:
+            output = stdout_buffer.getvalue().strip()
+            error_text = traceback.format_exc()
+            result_queue.put((output + "\n" if output else "") + "Error:\n" + error_text)
+
+
+def _read_request(conn):
+    chunks = []
+    conn.settimeout(0.2)
+    while True:
+        try:
+            chunk = conn.recv(65536)
+            if not chunk:
+                break
+            chunks.append(chunk)
+            if len(chunk) < 65536:
+                break
+        except socket.timeout:
+            break
+    return b"".join(chunks).decode("utf-8")
+
+
+def _handle_client(conn, addr, executor):
+    try:
+        code = _read_request(conn)
+        if not code.strip():
+            conn.sendall("Error: empty request".encode("utf-8"))
+            return
+
+        result_queue = queue.Queue(maxsize=1)
+        executor.execute_requested.emit(code, result_queue)
+        result = result_queue.get(timeout=60)
+        conn.sendall(str(result).encode("utf-8"))
+    except Exception:
+        conn.sendall(("Error:\n" + traceback.format_exc()).encode("utf-8"))
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+
+def _server_loop(executor):
+    server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    server.bind((HOST, PORT))
+    server.listen(16)
+    print("FreeCAD socket server listening on %s:%s" % (HOST, PORT))
+
+    while True:
+        conn, addr = server.accept()
+        worker = threading.Thread(
+            target=_handle_client,
+            args=(conn, addr, executor),
+            daemon=True,
+        )
+        worker.start()
+
+
+if globals().get("_PHyclaw_FREECAD_SOCKET_SERVER_STARTED"):
+    print("FreeCAD socket server already running on %s:%s" % (HOST, PORT))
+else:
+    _PHyclaw_FREECAD_SOCKET_SERVER_STARTED = True
+    _PHyclaw_FREECAD_SOCKET_EXECUTOR = _FreeCADSocketExecutor()
+    thread = threading.Thread(
+        target=_server_loop,
+        args=(_PHyclaw_FREECAD_SOCKET_EXECUTOR,),
+        daemon=True,
+    )
+    thread.start()
+    print("Started FreeCAD socket server on %s:%s" % (HOST, PORT))

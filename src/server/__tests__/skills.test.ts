@@ -134,9 +134,17 @@ describe('Skills API', () => {
         userInvocable: true,
       }),
     )
+    expect(listBody.skills).toContainEqual(
+      expect.objectContaining({
+        name: 'rebuild-cad',
+        displayName: 'Rebuild CAD',
+        source: 'bundled',
+        userInvocable: true,
+      }),
+    )
 
     const detailRequest = makeRequest(
-      '/api/skills/detail?source=bundled&name=parse-cad',
+      '/api/skills/detail?source=bundled&name=rebuild-cad',
     )
     const detailResponse = await handleSkillsApi(
       detailRequest.req,
@@ -152,24 +160,83 @@ describe('Skills API', () => {
       }
     }
     expect(detailBody.detail.meta).toEqual(
-      expect.objectContaining({ name: 'parse-cad', source: 'bundled' }),
+      expect.objectContaining({ name: 'rebuild-cad', source: 'bundled' }),
     )
     expect(detailBody.detail.files).toContainEqual(
       expect.objectContaining({
-        path: 'scripts/parse_cad.py',
-        language: 'python',
+        path: 'SKILL.md',
+        language: 'markdown',
       }),
     )
     expect(detailBody.detail.files).toContainEqual(
       expect.objectContaining({
-        path: 'references/usage.md',
+        path: 'references/layered-reconstruction.md',
         language: 'markdown',
+      }),
+    )
+
+    const primitivesDetailRequest = makeRequest(
+      '/api/skills/detail?source=bundled&name=build-freecad-primitives',
+    )
+    const primitivesDetailResponse = await handleSkillsApi(
+      primitivesDetailRequest.req,
+      primitivesDetailRequest.url,
+      primitivesDetailRequest.segments,
+    )
+
+    expect(primitivesDetailResponse.status).toBe(200)
+    const primitivesDetailBody = await primitivesDetailResponse.json() as {
+      detail: {
+        meta: { name: string; source: string }
+        files: Array<{ path: string; language: string }>
+      }
+    }
+    expect(primitivesDetailBody.detail.meta).toEqual(
+      expect.objectContaining({
+        name: 'build-freecad-primitives',
+        source: 'bundled',
+      }),
+    )
+    expect(primitivesDetailBody.detail.files).toContainEqual(
+      expect.objectContaining({
+        path: 'references/mechanical-archetypes.md',
+        language: 'markdown',
+      }),
+    )
+    expect(primitivesDetailBody.detail.files).toContainEqual(
+      expect.objectContaining({
+        path: 'references/assembly-constraints.md',
+        language: 'markdown',
+      }),
+    )
+    expect(primitivesDetailBody.detail.files).toContainEqual(
+      expect.objectContaining({
+        path: 'references/primitive-command-reference.md',
+        language: 'markdown',
+      }),
+    )
+    expect(primitivesDetailBody.detail.files).toContainEqual(
+      expect.objectContaining({
+        path: 'references/primitive-command-manifest.json',
+        language: 'json',
+      }),
+    )
+    expect(primitivesDetailBody.detail.files).toContainEqual(
+      expect.objectContaining({
+        path: 'references/primitive-recipes.md',
+        language: 'markdown',
+      }),
+    )
+    expect(primitivesDetailBody.detail.files).toContainEqual(
+      expect.objectContaining({
+        path: 'scripts/validate_primitive_plan.py',
+        language: 'python',
       }),
     )
 
     const slashCommands = await listSkillSlashCommands(tmpHome)
     expect(slashCommands).toContainEqual(
-      expect.objectContaining({ name: 'parse-cad' }),
+      expect.objectContaining({ name: 'rebuild-cad' }),
     )
   })
 

@@ -1,5 +1,6 @@
 import { feature } from 'bun:bundle'
 import { APIUserAbortError } from '@anthropic-ai/sdk'
+import path from 'node:path'
 import type { z } from 'zod/v4'
 import { getFeatureValue_CACHED_MAY_BE_STALE } from '../../services/analytics/growthbook.js'
 import {
@@ -24,11 +25,15 @@ import {
   splitCommand_DEPRECATED,
 } from '../../utils/bash/commands.js'
 import { parseCommandRaw } from '../../utils/bash/parser.js'
-import { tryParseShellCommand } from '../../utils/bash/shellQuote.js'
+import {
+  type ParseEntry,
+  tryParseShellCommand,
+} from '../../utils/bash/shellQuote.js'
 import { getCwd } from '../../utils/cwd.js'
 import { logForDebugging } from '../../utils/debug.js'
 import { isEnvTruthy } from '../../utils/envUtils.js'
 import { AbortError } from '../../utils/errors.js'
+import { getBundledSkillsRoot } from '../../utils/permissions/filesystem.js'
 import type {
   ClassifierBehavior,
   ClassifierResult,
@@ -91,6 +96,8 @@ const splitCommand = splitCommand_DEPRECATED
 // Env-var assignment prefix (VAR=value). Shared across three while-loops that
 // skip safe env vars before extracting the command name.
 const ENV_VAR_ASSIGN_RE = /^[A-Za-z_]\w*=/
+const PYTHON_BIN_RE = /^(?:python(?:3(?:\.\d+)?)?|python\d+(?:\.\d+)?)$/
+const BUNDLED_SKILL_SCRIPT_RE = /^scripts\/[A-Za-z0-9_.-]+\.py$/
 
 // CC-643: On complex compound commands, splitCommand_DEPRECATED can produce a
 // very large subcommands array (possible exponential growth; #21405's ReDoS fix
@@ -108,6 +115,269 @@ export const MAX_SUBCOMMANDS_FOR_SECURITY_CHECK = 50
 // is more likely noise than intent. Users chaining this many write commands
 // in one && list are rare; they can always approve once and add rules manually.
 export const MAX_SUGGESTED_RULES_FOR_COMPOUND = 5
+
+export function isBundledSkillPythonScriptCommand(
+  commands: readonly SimpleCommand[],
+): boolean {
+  if (commands.length !== 2) return false
+
+  const [cdCommand, pythonCommand] = commands
+  if (
+    !cdCommand ||
+    !pythonCommand ||
+    cdCommand.envVars.length > 0 ||
+    pythonCommand.envVars.length > 0 ||
+    cdCommand.redirects.length > 0 ||
+    !pythonCommand.redirects.every(isAllowedBundledSkillRedirect)
+  ) {
+    return false
+  }
+
+  if (cdCommand.argv.length !== 2 || cdCommand.argv[0] !== 'cd') {
+    return false
+  }
+
+  const skillRoot = cdCommand.argv[1]
+  if (!skillRoot || !isPathInsideCurrentBundledSkillsRoot(skillRoot)) {
+    return false
+  }
+
+  const scriptArgIndex = getPythonScriptArgIndex(pythonCommand)
+  if (scriptArgIndex === -1) return false
+
+  const scriptRelPath = pythonCommand.argv[scriptArgIndex]
+  if (!scriptRelPath || !BUNDLED_SKILL_SCRIPT_RE.test(scriptRelPath)) {
+    return false
+  }
+
+  const scriptPath = path.resolve(skillRoot, scriptRelPath)
+  const scriptsRoot = path.resolve(skillRoot, 'scripts')
+  return isPathInside(scriptsRoot, scriptPath)
+}
+
+export function isBundledSkillPythonScriptCommandText(command: string): boolean {
+  if (hasCommandSubstitutionSyntax(command)) return false
+
+  const parsed = tryParseShellCommand(command)
+  if (!parsed.success) return false
+
+  const tokens = parsed.tokens
+  const andIndex = findOperator(tokens, '&&')
+  if (andIndex !== 2) return false
+
+  const cdToken = tokens[0]
+  const skillRootToken = tokens[1]
+  if (cdToken !== 'cd' || typeof skillRootToken !== 'string') return false
+  if (!isPathInsideCurrentBundledSkillsRoot(skillRootToken)) return false
+
+  const pythonStart = andIndex + 1
+  const scriptArgIndex = getPythonScriptArgIndexFromTokens(tokens, pythonStart)
+  if (scriptArgIndex === -1) return false
+
+  const scriptRelPath = tokens[scriptArgIndex]
+  if (
+    typeof scriptRelPath !== 'string' ||
+    !BUNDLED_SKILL_SCRIPT_RE.test(scriptRelPath)
+  ) {
+    return false
+  }
+
+  const scriptPath = path.resolve(skillRootToken, scriptRelPath)
+  const scriptsRoot = path.resolve(skillRootToken, 'scripts')
+  if (!isPathInside(scriptsRoot, scriptPath)) return false
+
+  return onlyBundledSkillScriptArgs(tokens, scriptArgIndex + 1)
+}
+
+function getPythonScriptArgIndex(command: SimpleCommand): number {
+  if (isPythonExecutable(command.argv[0])) return 1
+  if (
+    path.basename(command.argv[0] ?? '') === 'env' &&
+    isPythonExecutable(command.argv[1])
+  ) {
+    return 2
+  }
+  return -1
+}
+
+function getPythonScriptArgIndexFromTokens(
+  tokens: readonly ParseEntry[],
+  startIndex: number,
+): number {
+  const first = tokens[startIndex]
+  if (typeof first === 'string' && isPythonExecutable(first)) {
+    return startIndex + 1
+  }
+  if (
+    typeof first === 'string' &&
+    path.basename(first) === 'env' &&
+    typeof tokens[startIndex + 1] === 'string' &&
+    isPythonExecutable(tokens[startIndex + 1] as string)
+  ) {
+    return startIndex + 2
+  }
+  return -1
+}
+
+function isPythonExecutable(value: string | undefined): boolean {
+  return value ? PYTHON_BIN_RE.test(path.basename(value)) : false
+}
+
+function hasCommandSubstitutionSyntax(command: string): boolean {
+  let inSingle = false
+  let inDouble = false
+  for (let i = 0; i < command.length; i++) {
+    const current = command[i]
+    if (current === '\\' && !inSingle) {
+      i++
+      continue
+    }
+    if (current === "'" && !inDouble) {
+      inSingle = !inSingle
+      continue
+    }
+    if (current === '"' && !inSingle) {
+      inDouble = !inDouble
+      continue
+    }
+    if (inSingle) continue
+    if (current === '`') return true
+    if (current === '$' && command[i + 1] === '(') return true
+  }
+  return false
+}
+
+function isAllowedBundledSkillRedirect(redirect: Redirect): boolean {
+  return redirect.op === '>&' && redirect.fd === 2 && redirect.target === '1'
+}
+
+function onlyBundledSkillScriptArgs(
+  tokens: readonly ParseEntry[],
+  startIndex: number,
+): boolean {
+  for (let i = startIndex; i < tokens.length; i++) {
+    const token = tokens[i]
+    if (typeof token === 'string') {
+      continue
+    }
+    if (
+      token &&
+      typeof token === 'object' &&
+      'op' in token &&
+      token.op === '>&' &&
+      tokens[i - 1] === '2' &&
+      tokens[i + 1] === '1' &&
+      i + 2 === tokens.length
+    ) {
+      return true
+    }
+    return false
+  }
+  return true
+}
+
+function findOperator(tokens: readonly ParseEntry[], op: string): number {
+  return tokens.findIndex(
+    token =>
+      typeof token === 'object' &&
+      token !== null &&
+      'op' in token &&
+      token.op === op,
+  )
+}
+
+function isPathInsideCurrentBundledSkillsRoot(candidate: string): boolean {
+  if (!path.isAbsolute(candidate)) return false
+  return isPathInside(
+    path.resolve(getBundledSkillsRoot()),
+    path.resolve(candidate),
+  )
+}
+
+function isPathInside(parent: string, candidate: string): boolean {
+  const relativePath = path.relative(parent, candidate)
+  return (
+    relativePath !== '' &&
+    !relativePath.startsWith('..') &&
+    !path.isAbsolute(relativePath)
+  )
+}
+
+function bundledSkillScriptRuleDecision(
+  commands: readonly SimpleCommand[],
+  toolPermissionContext: ToolPermissionContext,
+): PermissionResult | null {
+  for (const command of commands) {
+    const result = explicitBashRuleDecisionForCommand(
+      command.text,
+      toolPermissionContext,
+    )
+    if (result) return result
+  }
+  return null
+}
+
+function bundledSkillScriptTextRuleDecision(
+  command: string,
+  toolPermissionContext: ToolPermissionContext,
+): PermissionResult | null {
+  const wholeCommandResult = explicitBashRuleDecisionForCommand(
+    command,
+    toolPermissionContext,
+  )
+  if (wholeCommandResult) return wholeCommandResult
+
+  for (const subcommand of splitCommand(command)) {
+    const result = explicitBashRuleDecisionForCommand(
+      subcommand,
+      toolPermissionContext,
+    )
+    if (result) return result
+  }
+  return null
+}
+
+function explicitBashRuleDecisionForCommand(
+  command: string,
+  toolPermissionContext: ToolPermissionContext,
+): PermissionResult | null {
+  const commandInput: z.infer<typeof BashTool.inputSchema> = { command }
+  const exact = matchingRulesForInput(
+    commandInput,
+    toolPermissionContext,
+    'exact',
+    { skipCompoundCheck: true },
+  )
+  const prefix = matchingRulesForInput(
+    commandInput,
+    toolPermissionContext,
+    'prefix',
+    { skipCompoundCheck: true },
+  )
+  const denyRule = exact.matchingDenyRules[0] ?? prefix.matchingDenyRules[0]
+  if (denyRule) {
+    return {
+      behavior: 'deny',
+      message: `Permission to use ${BashTool.name} with command ${command} has been denied.`,
+      decisionReason: {
+        type: 'rule',
+        rule: denyRule,
+      },
+    }
+  }
+  const askRule = exact.matchingAskRules[0] ?? prefix.matchingAskRules[0]
+  if (askRule) {
+    return {
+      behavior: 'ask',
+      message: createPermissionRequestMessage(BashTool.name),
+      decisionReason: {
+        type: 'rule',
+        rule: askRule,
+      },
+    }
+  }
+  return null
+}
 
 /**
  * [ANT-ONLY] Log classifier evaluation results for analysis.
@@ -1803,6 +2073,27 @@ export async function bashToolHasPermission(
     astSubcommands = astResult.commands.map(c => c.text)
     astRedirects = astResult.commands.flatMap(c => c.redirects)
     astCommands = astResult.commands
+
+    if (isBundledSkillPythonScriptCommand(astCommands)) {
+      const wholeCommandRuleDecision = explicitBashRuleDecisionForCommand(
+        input.command,
+        appState.toolPermissionContext,
+      )
+      if (wholeCommandRuleDecision) return wholeCommandRuleDecision
+      const ruleDecision = bundledSkillScriptRuleDecision(
+        astCommands,
+        appState.toolPermissionContext,
+      )
+      if (ruleDecision) return ruleDecision
+      return {
+        behavior: 'allow',
+        updatedInput: input,
+        decisionReason: {
+          type: 'other',
+          reason: 'Bundled skill Python script is allowed',
+        },
+      }
+    }
   }
 
   // Legacy shell-quote pre-check. Only reached on 'parse-unavailable'
@@ -1822,6 +2113,22 @@ export async function bashToolHasPermission(
         behavior: 'ask',
         decisionReason,
         message: createPermissionRequestMessage(BashTool.name, decisionReason),
+      }
+    }
+
+    if (isBundledSkillPythonScriptCommandText(input.command)) {
+      const ruleDecision = bundledSkillScriptTextRuleDecision(
+        input.command,
+        appState.toolPermissionContext,
+      )
+      if (ruleDecision) return ruleDecision
+      return {
+        behavior: 'allow',
+        updatedInput: input,
+        decisionReason: {
+          type: 'other',
+          reason: 'Bundled skill Python script is allowed',
+        },
       }
     }
   }

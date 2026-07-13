@@ -1,0 +1,126 @@
+{
+  "skill_family": "mold_machine",
+  "description": "Module-level FreeCAD skills for a layered mold-machine assembly family with top plates, guide posts, nozzles, side fasteners, and base pads.",
+  "socket": {
+    "host": "127.0.0.1",
+    "port": 10430
+  },
+  "skills": [
+    {
+      "name": "skill_build_mold_machine_assembly",
+      "path": "mold_machine_skills/skill_build_mold_machine_assembly.py",
+      "description": "Build a coordinated mold-machine assembly in one consistent coordinate frame. This is the preferred high-level skill for complete instances.",
+      "parameters": {
+        "L": "overall length",
+        "W": "overall width",
+        "top_H": "top yellow plate thickness",
+        "core_H": "middle steel core height",
+        "base_H": "bottom pad height",
+        "top_rows": "top hole grid row count",
+        "top_cols": "top hole grid column count",
+        "top_hole_R": "top hole radius",
+        "nozzle_count": "front nozzle count",
+        "guide_post_count": "2 or 4 guide posts",
+        "side_fastener_cols": "front side fastener columns",
+        "side_fastener_rows": "front side fastener rows",
+        "x": "assembly center x",
+        "y": "assembly center y",
+        "z": "assembly bottom z",
+        "name_prefix": "object name prefix"
+      }
+    },
+    {
+      "name": "skill_build_mold_machine_stack",
+      "path": "mold_machine_skills/skill_build_mold_machine_stack.py",
+      "description": "Build the layered yellow/steel mold-machine body: top plate, core block, front manifold face, rear base rail, and front base pads.",
+      "parameters": {
+        "L": "overall length",
+        "W": "overall width",
+        "top_H": "top yellow plate thickness",
+        "core_H": "middle steel core height",
+        "base_H": "bottom pad height",
+        "x": "assembly center x",
+        "y": "assembly center y",
+        "z": "bottom z",
+        "base_pad_count": "number of front bottom pads",
+        "base_pad_gap": "gap between front bottom pads",
+        "name_prefix": "object name prefix"
+      }
+    },
+    {
+      "name": "skill_cut_top_plate_hole_grid",
+      "path": "mold_machine_skills/skill_cut_top_plate_hole_grid.py",
+      "description": "Cut a rectangular through-hole grid into a mold-machine top plate.",
+      "parameters": {
+        "target": "top plate object name",
+        "rows": "hole row count",
+        "cols": "hole column count",
+        "hole_R": "hole radius",
+        "pitch_x": "hole pitch along x",
+        "pitch_y": "hole pitch along y",
+        "center_x": "grid center x",
+        "center_y": "grid center y",
+        "z_min": "cutter bottom z",
+        "cut_H": "cutter height",
+        "name": "result object name"
+      }
+    },
+    {
+      "name": "skill_build_guide_post_set",
+      "path": "mold_machine_skills/skill_build_guide_post_set.py",
+      "description": "Build 2 or 4 guide posts with base collars and dark bands.",
+      "parameters": {
+        "count": "2 or 4",
+        "L": "reference plate length",
+        "W": "reference plate width",
+        "margin_x": "post offset from x edge",
+        "margin_y": "post offset from y edge",
+        "post_R": "post radius",
+        "post_H": "post height",
+        "base_R": "collar radius",
+        "base_H": "collar height",
+        "z": "bottom z",
+        "x": "reference center x",
+        "y": "reference center y",
+        "name_prefix": "object name prefix"
+      }
+    },
+    {
+      "name": "skill_build_front_nozzle_row",
+      "path": "mold_machine_skills/skill_build_front_nozzle_row.py",
+      "description": "Build a front/back row of protruding nozzles or connector pins.",
+      "parameters": {
+        "count": "nozzle count",
+        "pitch": "nozzle pitch",
+        "nozzle_R": "nozzle body radius",
+        "nozzle_L": "nozzle body length",
+        "collar_R": "collar radius",
+        "collar_L": "collar length",
+        "center_x": "row center x",
+        "front_y": "mounting face y",
+        "z": "nozzle center z",
+        "direction": "front or back",
+        "name_prefix": "object name prefix"
+      }
+    },
+    {
+      "name": "skill_build_side_fastener_rows",
+      "path": "mold_machine_skills/skill_build_side_fastener_rows.py",
+      "description": "Build dense side screw/washer rows on the front or back manifold face.",
+      "parameters": {
+        "cols": "fastener columns",
+        "rows": "fastener rows",
+        "pitch_x": "x pitch",
+        "pitch_z": "z pitch",
+        "screw_R": "screw head radius",
+        "washer_R": "washer radius",
+        "head_H": "head protrusion height",
+        "center_x": "row center x",
+        "face_y": "mounting face y",
+        "center_z": "row center z",
+        "side": "front or back",
+        "name_prefix": "object name prefix"
+      }
+    }
+  ]
+}

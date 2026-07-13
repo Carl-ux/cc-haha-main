@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build Linear Manifold"
+  short_description: "Generate Phyclaw linear manifold assemblies in FreeCAD"
+  default_prompt: "Use $build-linear-manifold to create a raised or compact linear manifold FreeCAD assembly."

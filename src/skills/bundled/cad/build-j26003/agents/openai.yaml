@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build J26003"
+  short_description: "Generate the J26003 mold block/core with front hole arrays, top plates, bottom rails, and optional spline-rib core"
+  default_prompt: "Use $build-j26003 to build the specific J26003 rectangular mold block/core, import its STEP reference, or replay NX-derived rebuild steps for that part family."

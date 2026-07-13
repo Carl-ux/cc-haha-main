@@ -1,0 +1,105 @@
+{
+  "schema_version": "quick_vision_to_cad_text_v1",
+  "created_at_utc": "2026-07-02T03:57:51.377125+00:00",
+  "image_path": "<input-image>",
+  "next_step_input_text": "生成一个带四周翻边的矩形钣金板件，主板长度120mm，宽度100mm，厚度4mm，翻边数量4，翻边宽度24mm，包含3个三角形分布圆孔，孔半径8mm。",
+  "next_step_input_text_path": "<output-dir>/mock_generic_sheet_text_next_input.txt",
+  "generation_flow": {
+    "stage_1": "VLM extracts detailed visual JSON: visual_spec, candidate_task_types, param_patch, generic_cad_spec.",
+    "stage_2": "Script builds next_step_input_text from matched_task_type and param_patch.",
+    "canonical_text_source": "generic_text_builder",
+    "script_reasoning": [
+      "matched_task_type is unsupported.",
+      "Detected a sheet-metal/plate-like generic CAD spec.",
+      "Estimated default dimensions from visible ratios and template defaults.",
+      "Generated a natural-language CAD description for a future generic sheet_metal_plate policy.",
+      "This text is not executable by the current 7 task policies until that policy is added."
+    ]
+  },
+  "vlm": {
+    "source": "mock",
+    "base_url": "https://api.openai.com/v1",
+    "model": "",
+    "raw_text": "{\"detected_category\": \"带翻边的矩形板件/开孔钣金件\", \"matched_task_type\": \"unsupported\", \"candidate_task_types\": [{\"task_type\": \"unsupported\", \"confidence\": 0.86}], \"visual_spec\": {\"holes\": {\"total_count\": 3, \"layout\": \"近似三角形分布\"}, \"flanges_or_side_panels\": {\"count\": 4}}, \"generic_cad_spec\": {\"component_type\": \"generic_sheet_metal_or_plate_with_holes\", \"base_geometry\": {\"primary_solid\": \"薄矩形主板\"}, \"holes\": [{\"count\": 3, \"shape\": \"circular\", \"through\": true}], \"missing_dimensions\": [\"中心板长度\", \"中心板宽度\", \"板厚\", \"翻边宽度\", \"孔半径\"]}, \"estimated_ratios\": {\"main_plate_aspect_ratio\": 1.2, \"flange_width_to_plate_width\": 0.24, \"hole_radius_to_plate_width\": 0.08, \"hole_layout\": \"triangular\"}, \"param_patch\": {}, \"missing_info\": [\"无尺寸标注，使用估计比例和模板默认尺寸\"], \"confidence\": 0.82}",
+    "raw_response": {
+      "choices": [
+        {
+          "message": {
+            "content": "{\"detected_category\": \"带翻边的矩形板件/开孔钣金件\", \"matched_task_type\": \"unsupported\", \"candidate_task_types\": [{\"task_type\": \"unsupported\", \"confidence\": 0.86}], \"visual_spec\": {\"holes\": {\"total_count\": 3, \"layout\": \"近似三角形分布\"}, \"flanges_or_side_panels\": {\"count\": 4}}, \"generic_cad_spec\": {\"component_type\": \"generic_sheet_metal_or_plate_with_holes\", \"base_geometry\": {\"primary_solid\": \"薄矩形主板\"}, \"holes\": [{\"count\": 3, \"shape\": \"circular\", \"through\": true}], \"missing_dimensions\": [\"中心板长度\", \"中心板宽度\", \"板厚\", \"翻边宽度\", \"孔半径\"]}, \"estimated_ratios\": {\"main_plate_aspect_ratio\": 1.2, \"flange_width_to_plate_width\": 0.24, \"hole_radius_to_plate_width\": 0.08, \"hole_layout\": \"triangular\"}, \"param_patch\": {}, \"missing_info\": [\"无尺寸标注，使用估计比例和模板默认尺寸\"], \"confidence\": 0.82}"
+          }
+        }
+      ]
+    }
+  },
+  "result": {
+    "detected_category": "带翻边的矩形板件/开孔钣金件",
+    "matched_task_type": "unsupported",
+    "candidate_task_types": [
+      {
+        "task_type": "unsupported",
+        "confidence": 0.86
+      }
+    ],
+    "visual_spec": {
+      "holes": {
+        "total_count": 3,
+        "layout": "近似三角形分布"
+      },
+      "flanges_or_side_panels": {
+        "count": 4
+      }
+    },
+    "generic_cad_spec": {
+      "component_type": "generic_sheet_metal_or_plate_with_holes",
+      "base_geometry": {
+        "primary_solid": "薄矩形主板"
+      },
+      "holes": [
+        {
+          "count": 3,
+          "shape": "circular",
+          "through": true
+        }
+      ],
+      "missing_dimensions": [
+        "中心板长度",
+        "中心板宽度",
+        "板厚",
+        "翻边宽度",
+        "孔半径"
+      ]
+    },
+    "estimated_ratios": {
+      "main_plate_aspect_ratio": 1.2,
+      "flange_width_to_plate_width": 0.24,
+      "hole_radius_to_plate_width": 0.08,
+      "hole_layout": "triangular"
+    },
+    "param_patch": {},
+    "completed_param_patch": {},
+    "missing_info": [
+      "无尺寸标注，使用估计比例和模板默认尺寸"
+    ],
+    "canonical_text": "生成一个带四周翻边的矩形钣金板件，主板长度120mm，宽度100mm，厚度4mm，翻边数量4，翻边宽度24mm，包含3个三角形分布圆孔，孔半径8mm。",
+    "is_executable_by_current_planner": false,
+    "canonical_text_source": "generic_text_builder",
+    "script_reasoning": [
+      "matched_task_type is unsupported.",
+      "Detected a sheet-metal/plate-like generic CAD spec.",
+      "Estimated default dimensions from visible ratios and template defaults.",
+      "Generated a natural-language CAD description for a future generic sheet_metal_plate policy.",
+      "This text is not executable by the current 7 task policies until that policy is added."
+    ],
+    "vlm_canonical_text": "",
+    "confidence": 0.82
+  },
+  "validation": {
+    "ok": false,
+    "status": "generic_text_only",
+    "error": "Generated generic natural-language CAD text, but no current downstream policy can execute this task type."
+  },
+  "downstream": {
+    "requested": false,
+    "executed": false
+  }
+}

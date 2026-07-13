@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build Mold Machine"
+  short_description: "Generate layered mold fixture assemblies with top hole grids, guide posts, nozzles, fasteners, and base pads"
+  default_prompt: "Use $build-mold-machine to create the layered injection-mold style fixture: stacked plates, top hole grid, guide posts, front nozzles/connectors, side fasteners, and base pads."
